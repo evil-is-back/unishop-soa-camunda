@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_UniShop" targetNamespace="http://tn.unishop/soa" exporter="Camunda Modeler" exporterVersion="5.54.0">
+  <bpmn:process id="Process_TraitementCommandeUniShop" name="Traitement d&#39;une commande UniShop" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent_Commande" name="Début" />
+    <bpmn:serviceTask id="Task_RecupererProduit" name="Récupérer le produit" camunda:delegateExpression="${recupererProduitDelegate}" />
+    <bpmn:exclusiveGateway id="Gateway_ProduitDisponible" name="Produit disponible ?" default="Flow_Non" />
+    <bpmn:serviceTask id="Task_EnregistrerCommande" name="Enregistrer la commande" camunda:delegateExpression="${enregistrerCommandeDelegate}" />
+    <bpmn:serviceTask id="Task_RefuserCommande" name="Refuser la commande" camunda:expression="${execution.setVariable(&#39;statutCommande&#39;, &#39;REFUSEE&#39;)}" />
+    <bpmn:endEvent id="EndEvent_CommandeAcceptee" name="Commande enregistrée" />
+    <bpmn:endEvent id="EndEvent_CommandeRefusee" name="Commande refusée" />
+    <bpmn:sequenceFlow id="Flow_Start_Recuperer" sourceRef="StartEvent_Commande" targetRef="Task_RecupererProduit" />
+    <bpmn:sequenceFlow id="Flow_Recuperer_Gateway" sourceRef="Task_RecupererProduit" targetRef="Gateway_ProduitDisponible" />
+    <bpmn:sequenceFlow id="Flow_Oui" name="Oui" sourceRef="Gateway_ProduitDisponible" targetRef="Task_EnregistrerCommande">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${produitDisponible == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Non" name="Non" sourceRef="Gateway_ProduitDisponible" targetRef="Task_RefuserCommande" />
+    <bpmn:sequenceFlow id="Flow_Enregistrer_Fin" sourceRef="Task_EnregistrerCommande" targetRef="EndEvent_CommandeAcceptee" />
+    <bpmn:sequenceFlow id="Flow_Refuser_Fin" sourceRef="Task_RefuserCommande" targetRef="EndEvent_CommandeRefusee" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_UniShop">
+    <bpmndi:BPMNPlane id="BPMNPlane_UniShop" bpmnElement="Process_TraitementCommandeUniShop">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_Commande">
+        <dc:Bounds x="150" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Recuperer" bpmnElement="Task_RecupererProduit">
+        <dc:Bounds x="230" y="158" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Enregistrer" bpmnElement="Task_EnregistrerCommande">
+        <dc:Bounds x="550" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Refuser" bpmnElement="Task_RefuserCommande">
+        <dc:Bounds x="550" y="260" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndAcceptee" bpmnElement="EndEvent_CommandeAcceptee">
+        <dc:Bounds x="780" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndRefusee" bpmnElement="EndEvent_CommandeRefusee">
+        <dc:Bounds x="780" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway" bpmnElement="Gateway_ProduitDisponible" isMarkerVisible="true">
+        <dc:Bounds x="485" y="173" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="545" y="184" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Start_Recuperer" bpmnElement="Flow_Start_Recuperer">
+        <di:waypoint x="186" y="198" />
+        <di:waypoint x="230" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Recuperer_Gateway" bpmnElement="Flow_Recuperer_Gateway">
+        <di:waypoint x="360" y="198" />
+        <di:waypoint x="485" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Oui" bpmnElement="Flow_Oui">
+        <di:waypoint x="510" y="173" />
+        <di:waypoint x="510" y="130" />
+        <di:waypoint x="550" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="516" y="142" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Non" bpmnElement="Flow_Non">
+        <di:waypoint x="510" y="223" />
+        <di:waypoint x="510" y="300" />
+        <di:waypoint x="550" y="300" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="515" y="252" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Enregistrer_Fin" bpmnElement="Flow_Enregistrer_Fin">
+        <di:waypoint x="700" y="130" />
+        <di:waypoint x="780" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Refuser_Fin" bpmnElement="Flow_Refuser_Fin">
+        <di:waypoint x="700" y="300" />
+        <di:waypoint x="780" y="300" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
